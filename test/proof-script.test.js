@@ -29,6 +29,14 @@ test('proof: bad arguments fail instead of shooting the wrong view', () => {
   assert.throws(() => parseArgs(['--size', '1024']), /WxH/);
   assert.throws(() => parseArgs(['--click']), /needs a value/);
   assert.throws(() => parseArgs(['--zoom', '2']), /unknown option/);
+  // a forgotten --click before the selector
+  assert.throws(() => parseArgs(['/?synth=fm', '#drumPlayBtn']), /one URL path/);
+  assert.throws(() => parseArgs(['--out', '../index']), /plain file name/);
+});
+
+test('proof: --out takes the name with or without .png', () => {
+  assert.strictEqual(parseArgs(['--out', 'chord.png']).out, 'chord');
+  assert.strictEqual(parseArgs(['--out', 'chord']).out, 'chord');
 });
 
 test('proof: a URL path the server does not know exits 1 instead of shooting the 404 page', () => {

@@ -14,6 +14,7 @@ const { createServer } = require('./serve');
 /** @param {string[]} argv */
 function parseArgs(argv) {
   const opts = { urlPath: '/?synth=sub1#synth', width: 1440, height: 920, out: '', steps: [] };
+  let urlPathSeen = false;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     const value = () => {
@@ -28,9 +29,15 @@ function parseArgs(argv) {
     } else if (arg === '--click') opts.steps.push({ click: value() });
     else if (arg === '--press') opts.steps.push({ press: value() });
     else if (arg === '--hold') opts.steps.push({ hold: value() });
-    else if (arg === '--out') opts.out = value();
-    else if (arg.startsWith('--')) throw new Error(`unknown option ${arg}`);
-    else opts.urlPath = arg.startsWith('/') ? arg : `/${arg}`;
+    else if (arg === '--out') {
+      opts.out = value().replace(/\.png$/i, '');
+      if (!/^[\w.-]+$/.test(opts.out) || opts.out.startsWith('.')) throw new Error('--out needs a plain file name');
+    } else if (arg.startsWith('--')) throw new Error(`unknown option ${arg}`);
+    else if (urlPathSeen) throw new Error(`one URL path only, got a second: ${arg} (missing --click?)`);
+    else {
+      urlPathSeen = true;
+      opts.urlPath = arg.startsWith('/') ? arg : `/${arg}`;
+    }
   }
   return opts;
 }
