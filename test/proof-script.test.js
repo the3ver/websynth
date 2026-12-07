@@ -31,6 +31,16 @@ test('proof: bad arguments fail instead of shooting the wrong view', () => {
   assert.throws(() => parseArgs(['--zoom', '2']), /unknown option/);
 });
 
+test('proof: a URL path the server does not know exits 1 instead of shooting the 404 page', () => {
+  const run = require('child_process').spawnSync(
+    process.execPath,
+    [require('path').join(__dirname, '..', 'scripts', 'proof.js'), '/no-such-page'],
+    { encoding: 'utf8' }
+  );
+  assert.strictEqual(run.status, 1, run.stdout);
+  assert.match(run.stderr, /HTTP 404/);
+});
+
 test('proof: file name follows the URL path', () => {
   assert.strictEqual(defaultName('/?synth=fm#drums'), 'synth-fm-drums');
   assert.strictEqual(defaultName('/'), 'index');

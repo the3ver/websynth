@@ -58,7 +58,10 @@ async function main() {
     });
     const page = await context.newPage();
     page.on('pageerror', (err) => errors.push(err.message));
-    await page.goto(`http://127.0.0.1:${server.address().port}${opts.urlPath}`, { waitUntil: 'load' });
+    const response = await page.goto(`http://127.0.0.1:${server.address().port}${opts.urlPath}`, {
+      waitUntil: 'load'
+    });
+    if (!response || !response.ok()) throw new Error(`HTTP ${response ? response.status() : 'no response'}`);
     await page.evaluate(() => document.fonts.ready);
     for (const step of opts.steps) {
       if (step.click) {
