@@ -42,8 +42,9 @@ fi
 validator=node_modules/.bin/html-validate
 "$validator" --formatter text index.html privacy.html > "$tmp/out" 2>&1 || fail "html-validate"
 
-# 4. Unit tests: dot reporter on screen (failures only), TAP to a file for the count
-node --test --test-reporter=dot --test-reporter-destination="$tmp/dots" \
+# 4. Unit tests: dot reporter on screen (failures only), TAP to a file for the count.
+# No browser binary: unit tests must pass without Playwright's Chromium (browser checks are separate steps)
+PLAYWRIGHT_BROWSERS_PATH=/nonexistent node --test --test-reporter=dot --test-reporter-destination="$tmp/dots" \
   --test-reporter=tap --test-reporter-destination="$tmp/tap" "test/**/*.test.js" > /dev/null 2>&1
 status=$?
 if [ $status -ne 0 ]; then

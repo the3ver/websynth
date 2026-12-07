@@ -56,6 +56,13 @@ async function main() {
   const { chromium } = require('playwright');
   const server = createServer().listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
+  const url = `http://127.0.0.1:${server.address().port}${opts.urlPath}`;
+  // Before the browser starts, so a typo in the path fails fast and the check needs no Chromium
+  const status = (await fetch(url)).status;
+  if (status !== 200) {
+    server.close();
+    throw new Error(`HTTP ${status}`);
+  }
   const browser = await chromium.launch();
   const errors = [];
   try {
@@ -65,10 +72,7 @@ async function main() {
     });
     const page = await context.newPage();
     page.on('pageerror', (err) => errors.push(err.message));
-    const response = await page.goto(`http://127.0.0.1:${server.address().port}${opts.urlPath}`, {
-      waitUntil: 'load'
-    });
-    if (!response || !response.ok()) throw new Error(`HTTP ${response ? response.status() : 'no response'}`);
+    await page.goto(url, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     for (const step of opts.steps) {
       if (step.click) {
