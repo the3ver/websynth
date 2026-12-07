@@ -98,3 +98,20 @@ test('touch events on the keybed prevent Safari pinch-zoom, panning and long-pre
   assert.equal(resumesBefore.touchend, resumesBefore.touchmove);
   assert.ok(resumesBefore.touchmove > 0);
 });
+
+test('keys named in the AGENTS.md user path play what it says (US key positions, as Playwright sends them)', () => {
+  const doc = require('fs').readFileSync(require('path').join(__dirname, '..', 'AGENTS.md'), 'utf8');
+  const match = doc.match(/`([a-z ]+)` white, `([a-z ]+)` black, `([a-z])`\/`([a-z])` octave down\/up/);
+  assert.ok(match, 'AGENTS.md user path names white keys, black keys and the octave keys');
+  const { key, events } = setup();
+  const code = (letter) => `Key${letter.toUpperCase()}`;
+  for (const letter of `${match[1]} ${match[2]}`.split(' ')) key(code(letter));
+  key(code(match[3]));
+  key(code(match[4]));
+  const played = events.filter((e) => e.startsWith('on ')).map((e) => Number(e.slice(3)));
+  assert.deepEqual(played, [48, 50, 52, 53, 55, 57, 59, 60, 49, 51, 54, 56, 58]);
+  assert.deepEqual(
+    events.filter((e) => e.startsWith('octave')),
+    ['octave -1', 'octave 1']
+  );
+});

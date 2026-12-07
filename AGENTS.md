@@ -27,6 +27,16 @@ Browser synth studio: two polyphonic synths (subtractive SUB-1, 4-operator FM-4,
 6. **Release:** a commit that changes the app's behaviour (`feat:`/`fix:` in shipped files) bumps the patch version with `npm run bump`; tooling, tests and docs (`build:`, `ci:`, `test:`, `docs:`) bump nothing (all places in `VERSION_LOCATIONS`, `scripts/bump.js`). User-visible changes also get a release note in both parts of `README.md` ("NEW in vX" in English first, "NEU in vX" in German) and a German card in the "Was gibt's Neues" modal in `index.html`.
 7. **Merge:** branch, pull request, CI green, then `git merge --ff-only <branch>` on `main` and `git push origin main`. `main` is protected: GitHub takes only a commit whose CI job `check` passed (the pull request's head), no force push, no deletion. A commit made after CI (amend, rebase, merge commit) is rejected with `Required status check "check" is expected`; push it to the pull request's branch so CI runs on it, then fast-forward again.
 
+## User path (Nutzer-Weg)
+
+Proof that a feature works the way a user operates it (`rules/fertig-heisst-bewiesen.md` in the home repo): no build, the repo root is the app.
+
+1. Once per checkout: `npm install` (Playwright's Chromium comes with it; if missing, `npx playwright install chromium`).
+2. `npm run proof -- '<url-path>' [--size WxH] [--click '<css>'] [--press <key>] [--hold <key>] [--out <name>]` serves the repo, opens the path in headless Chromium (no Xvfb needed) and runs the steps in order. Paths: `/?synth=sub1#synth` (default; `#synth` skips the release notes modal), `/?synth=fm#synth`, `/?synth=sub1#drums` (drum drawer open). Keys play notes by US key position (`e.code`): `a s d f g h j k` white, `w e t y u` black, `z`/`x` octave down/up (German caps: Y and Z swap); `--hold` keeps a key down until the screenshot.
+3. The screenshot lands in `proof/<name>.png` (ignored by git; name from the URL path when `--out` is missing). Green is one line `PROOF OK: proof/<name>.png (...)`; a page error or a selector that matches nothing exits 1.
+4. Example, SUB-1 C major chord: `npm run proof -- --hold a --hold d --hold g --out sub1-chord` (the three keys light up, level meters move). Longer user paths with touch, drag and assertions: `scripts/ipad-check.js` is the pattern.
+5. Show the PNG with a sentence on what it shows in the PR section "Evidence"; attach it to the PR or send it to the user, `proof/` stays out of commits.
+
 ## Guards that fail the check
 
 `test/synth-params.test.js` and `test/synth-registry.test.js` (parameter table, init preset, knobs and envelope tabs per synth), `test/sub1-mod-matrix.test.js` (matrix definition vs voice), `test/release-consistency.test.js` (version places, script tags vs `PRECACHE_ASSETS`, README NEW/NEU release notes paired), `test/git-guardrails-hook.test.js` (blocked and allowed git commands, hook registered in `.claude/settings.json`), `test/inline-scripts.test.js` (only the service worker registration inline), `test/header-css.test.js` and `test/tab-labels.test.js` (header and tab rules), `.htmlvalidate.json` (HTML structure, unique ids), `scripts/layout-check.js` (layout per synth and screen size), `scripts/render-check.js` (audio of every factory preset, CI).
