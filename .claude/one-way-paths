@@ -1,0 +1,20 @@
+# Ein Glob pro Zeile, relativ zur Repo-Wurzel (Syntax wie .gitignore, ohne Negation).
+# Ändert ein PR einen passenden Pfad, gilt er als One-Way-Door (rules/freigabe.md).
+# @auto-deploy: Merge in den Basis-Branch deployt automatisch, jeder Merge ist One-Way.
+@auto-deploy
+
+# User presets in localStorage: format and keys (retrovox_user_presets, retrovox_fm_user_presets)
+js/preset-store.js
+js/synth-registry.js
+# Saved preset state: parameter paths and mod matrix slots/ids are the keys of the stored JSON
+js/synth-params.js
+js/fm-params.js
+js/lib/param-table.js
+js/lib/mod-matrix.js
+# localStorage keys retrovox_synth and retrovox_synth_version, CURRENT_APP_VERSION
+js/app.js
+# Installed PWA: cache name and cleanup of old caches on users' devices, install identity (id, scope)
+sw.js
+manifest.webmanifest
+# Version source; npm run bump starts here, every release changes it
+package.json
