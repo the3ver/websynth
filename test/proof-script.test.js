@@ -1,0 +1,37 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const { parseArgs, defaultName } = require('../scripts/proof');
+
+test('proof: defaults to the SUB-1 desktop view without the release notes', () => {
+  const opts = parseArgs([]);
+  assert.strictEqual(opts.urlPath, '/?synth=sub1#synth');
+  assert.deepStrictEqual(opts.steps, []);
+});
+
+test('proof: clicks, presses and holds keep their command line order', () => {
+  const opts = parseArgs([
+    '?synth=fm',
+    '--click',
+    '#drumDrawerTab',
+    '--press',
+    'Space',
+    '--hold',
+    'a',
+    '--size',
+    '360x780'
+  ]);
+  assert.strictEqual(opts.urlPath, '/?synth=fm');
+  assert.deepStrictEqual([opts.width, opts.height], [360, 780]);
+  assert.deepStrictEqual(opts.steps, [{ click: '#drumDrawerTab' }, { press: 'Space' }, { hold: 'a' }]);
+});
+
+test('proof: bad arguments fail instead of shooting the wrong view', () => {
+  assert.throws(() => parseArgs(['--size', '1024']), /WxH/);
+  assert.throws(() => parseArgs(['--click']), /needs a value/);
+  assert.throws(() => parseArgs(['--zoom', '2']), /unknown option/);
+});
+
+test('proof: file name follows the URL path', () => {
+  assert.strictEqual(defaultName('/?synth=fm#drums'), 'synth-fm-drums');
+  assert.strictEqual(defaultName('/'), 'index');
+});

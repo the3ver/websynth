@@ -68,6 +68,7 @@ module.exports = [
       'scripts/layout-check.js',
       'scripts/ipad-check.js',
       'scripts/capture-screenshots.js',
+      'scripts/proof.js',
       'scripts/render-check.js'
     ],
     languageOptions: { globals: { ...globals.node, ...globals.browser } }
