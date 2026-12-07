@@ -31,7 +31,7 @@ Browser synth studio: two polyphonic synths (subtractive SUB-1, 4-operator FM-4,
 
 Proof that a feature works the way a user operates it (`rules/fertig-heisst-bewiesen.md` in the home repo): no build, the repo root is the app.
 
-1. Once per checkout: `npm install` (Playwright's Chromium comes with it; if missing, `npx playwright install chromium`).
+1. Once per checkout: `npm install`, then `npx playwright install chromium` (the browser is a separate download; on a Linux without its system libraries, e.g. `libnspr4.so` missing, `npx playwright install --with-deps chromium` as root, like CI).
 2. `npm run proof -- '<url-path>' [--size WxH] [--click '<css>'] [--press <key>] [--hold <key>] [--out <name>]` serves the repo, opens the path in headless Chromium (no Xvfb needed) and runs the steps in order. Paths: `/?synth=sub1#synth` (default; `#synth` skips the release notes modal), `/?synth=fm#synth`, `/?synth=sub1#drums` (drum drawer open). Keys play notes by US key position (`e.code`): `a s d f g h j k` white, `w e t y u` black, `z`/`x` octave down/up (German caps: Y and Z swap); `--hold` keeps a key down until the screenshot.
 3. The screenshot lands in `proof/<name>.png` (ignored by git; name from the URL path when `--out` is missing). Green is one line `PROOF OK: proof/<name>.png (...)`; a page error or a selector that matches nothing exits 1.
 4. Example, SUB-1 C major chord: `npm run proof -- --hold a --hold d --hold g --out sub1-chord` (the three keys light up, level meters move). Longer user paths with touch, drag and assertions: `scripts/ipad-check.js` is the pattern.
