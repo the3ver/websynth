@@ -11,6 +11,8 @@ js/synth-params.js
 js/fm-params.js
 js/lib/param-table.js
 js/lib/mod-matrix.js
+js/voice.js
+# test/one-way-paths.test.js fails when a file in js/ defines stored keys or ids and is missing here
 # localStorage keys retrovox_synth and retrovox_synth_version, CURRENT_APP_VERSION
 js/app.js
 # Installed PWA: cache name and cleanup of old caches on users' devices, install identity (id, scope)
