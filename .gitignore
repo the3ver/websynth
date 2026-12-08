@@ -52,6 +52,7 @@ pnpm-debug.log*
 
 # Temporary files
 scratch/
+proof/
 tmp/
 temp/
 
