@@ -19,7 +19,7 @@ An analog-style synthesizer (**RETROVOX SUB-1**), a 4-operator FM synthesizer (*
 ---
 
 #### ⚡ NEW in v1.8.49: Arpeggiator in step with the drum machine
-- **🥁 SYNC: MASTER:** 1/8T, 1/16T and 1/32 now play as set (before: like 1/16). Note length follows the drum tempo, and pressing a key with the drums stopped no longer starts the arpeggiator on its own.
+- **🥁 SYNC: MASTER:** 1/8T, 1/16T and 1/32 now play as set (before: like 1/16). Note length follows the drum tempo, and pressing a key with the drums stopped no longer starts the arpeggiator on its own. Swing comes from the D-909; the arp SWING knob has no effect in this mode.
 - **💡 Step LEDs:** No LED stays lit after you stop playing.
 
 #### ⚡ NEW in v1.8.48: SUB-1 chords without pumping
@@ -365,7 +365,7 @@ Ein authentischer analoger Synthesizer (**RETROVOX SUB-1**), ein FM-Synthesizer 
 ---
 
 #### ⚡ NEU in v1.8.49: Arpeggiator im Takt der Drum Machine
-- **🥁 SYNC: MASTER:** 1/8T, 1/16T und 1/32 laufen jetzt wie eingestellt (vorher wie 1/16). Die Notenlänge folgt dem Drum-Tempo, und ein Tastendruck bei stehenden Drums startet den Arpeggiator nicht mehr von selbst.
+- **🥁 SYNC: MASTER:** 1/8T, 1/16T und 1/32 laufen jetzt wie eingestellt (vorher wie 1/16). Die Notenlänge folgt dem Drum-Tempo, und ein Tastendruck bei stehenden Drums startet den Arpeggiator nicht mehr von selbst. Der Swing kommt von der D-909; der SWING-Regler des Arpeggiators wirkt in diesem Modus nicht.
 - **💡 Schritt-LEDs:** Nach dem Stopp bleibt keine LED mehr an.
 
 #### ⚡ NEU in v1.8.48: SUB-1-Akkorde ohne Pumpen

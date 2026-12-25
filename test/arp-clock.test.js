@@ -490,6 +490,15 @@ describe('external clock tick', () => {
     assert.deepEqual(s.offs(), [[60, 1.125]]);
   });
 
+  test('a 1/4 note lasts gate x the whole beat', () => {
+    const s = external([60]);
+    s.arp.setDivision('1/4');
+    s.arp.setGate(0.5);
+    s.arp.handleExternalClockTick(0, 1, 1, 0.25);
+    s.clock.advance(2);
+    assert.deepEqual(s.offs(), [[60, 1.5]]);
+  });
+
   // One beat of drum ticks at 120 BPM, a sixteenth every 0.125 s
   const beat = (s, stepSecs = [0.125, 0.125, 0.125, 0.125]) => {
     let time = 0;
