@@ -329,12 +329,13 @@ async function runIpadFlows({ synth, portrait }) {
       findings.push(`expected 3 portrait mobile tabs, found ${mobileTabs.length}`);
     } else if (surface) {
       mobileTabs[1].click();
-      for (let i = 0; i < 16 && surface.scrollLeft < 50; i++) await wait(50);
+      // headless WebKit on a loaded machine takes more than a second for the smooth scroll
+      for (let i = 0; i < 100 && surface.scrollLeft < 50; i++) await wait(50);
       if (surface.scrollLeft < 50) {
         findings.push(`portrait carousel did not scroll to slide 2 (scrollLeft=${Math.round(surface.scrollLeft)})`);
       }
       mobileTabs[0].click();
-      for (let i = 0; i < 16 && surface.scrollLeft > 20; i++) await wait(50);
+      for (let i = 0; i < 100 && surface.scrollLeft > 20; i++) await wait(50);
     }
   }
 
