@@ -33,7 +33,16 @@ const rules = {
 
 module.exports = [
   // worktrees of other sessions are checked by their own run, from inside them
-  { ignores: ['node_modules/**', 'scratch/**', 'screenshots/**', '.claude/worktrees/**'] },
+  {
+    ignores: [
+      'node_modules/**',
+      'scratch/**',
+      'screenshots/**',
+      '.claude/worktrees/**',
+      '.stryker-tmp/**',
+      'reports/**'
+    ]
+  },
   {
     files: ['js/**/*.js'],
     languageOptions: {
