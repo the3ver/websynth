@@ -175,11 +175,6 @@ async function runIpadFlows({ synth, portrait }) {
   };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  // Dismiss "What's New" modal if open on first load
-  const dismissBtn = document.getElementById('startWithNewVersionBtn');
-  if (shown(dismissBtn)) dismissBtn.click();
-  await wait(80);
-
   // 1. Viewport overflow & header controls
   const docEl = document.documentElement;
   if (docEl.scrollWidth > docEl.clientWidth + 1) {
@@ -334,12 +329,13 @@ async function runIpadFlows({ synth, portrait }) {
       findings.push(`expected 3 portrait mobile tabs, found ${mobileTabs.length}`);
     } else if (surface) {
       mobileTabs[1].click();
-      for (let i = 0; i < 16 && surface.scrollLeft < 50; i++) await wait(50);
+      // headless WebKit on a loaded machine takes more than a second for the smooth scroll
+      for (let i = 0; i < 100 && surface.scrollLeft < 50; i++) await wait(50);
       if (surface.scrollLeft < 50) {
         findings.push(`portrait carousel did not scroll to slide 2 (scrollLeft=${Math.round(surface.scrollLeft)})`);
       }
       mobileTabs[0].click();
-      for (let i = 0; i < 16 && surface.scrollLeft > 20; i++) await wait(50);
+      for (let i = 0; i < 100 && surface.scrollLeft > 20; i++) await wait(50);
     }
   }
 
@@ -435,12 +431,15 @@ async function checkProfile(browser, base, synth, profile) {
   });
   await context.addInitScript(installAudioObserver);
   const page = await context.newPage();
-  await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) =>
+    route.fulfill({ contentType: 'text/css', body: '' })
+  );
   const errors = [];
   page.on('pageerror', (err) => errors.push(`page error: ${err.message}`));
   page.on('console', (msg) => msg.type() === 'error' && errors.push(`console error: ${msg.text()}`));
   try {
-    await page.goto(`${base}/?synth=${synth}`, { waitUntil: 'load', timeout: 30000 });
+    // the hash keeps the "What's New" modal away, which opens 450 ms after load and would cover the keys
+    await page.goto(`${base}/?synth=${synth}#synth`, { waitUntil: 'load', timeout: 30000 });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(250);
     const { findings, metrics } = await page.evaluate(runIpadFlows, { synth, portrait: profile.portrait });
@@ -511,4 +510,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { SYNTHS, IPAD_PROFILES, runIpadFlows };
+module.exports = { SYNTHS, IPAD_PROFILES, runIpadFlows, checkProfile };
