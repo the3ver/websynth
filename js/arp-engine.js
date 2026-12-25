@@ -297,7 +297,8 @@ class ArpEngine {
         this.latchedKeys = [...this.heldKeys];
       }
       this.rebuildSequence();
-      if (this.enabled) {
+      // In external sync the drum ticks play the notes
+      if (this.enabled && this.syncMode === 'internal') {
         this.startClock();
       }
     }

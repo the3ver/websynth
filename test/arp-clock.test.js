@@ -78,9 +78,6 @@ function external(keys = [60, 64]) {
   s.arp.setSyncMode('external');
   s.arp.setEnabled(true);
   for (const key of keys) s.arp.handleKeyDown(key);
-  // Product bug: handleKeyDown starts the own clock in external sync too; stop it, only drum ticks count here
-  s.arp.stopClock();
-  s.clock.timers.clear();
   return s;
 }
 
@@ -351,6 +348,17 @@ describe('setEnabled', () => {
     arp.setEnabled(true);
     clock.advance(1);
     assert.deepEqual(ons(), []);
+  });
+
+  test('in external sync a key press starts no clock of its own', () => {
+    const { arp, clock, ons, steps } = setup();
+    arp.setSyncMode('external');
+    arp.setEnabled(true);
+    steps.length = 0;
+    arp.handleKeyDown(60);
+    clock.advance(1);
+    assert.deepEqual(ons(), []);
+    assert.deepEqual(steps, []);
   });
 
   test('switching off silences, clears the lights and stops the clock', () => {
