@@ -537,7 +537,10 @@ describe('external clock tick', () => {
     s.arp.setGate(1);
     const ons = beat(s, [0.1, 0.15, 0.1, 0.15]);
     assert.deepEqual(
-      s.offs().map((e) => e[1]).slice(0, 2),
+      s
+        .offs()
+        .map((e) => e[1])
+        .slice(0, 2),
       ons.slice(1, 3)
     );
   });

@@ -1,6 +1,6 @@
 # 🎹 RETROVOX SUB-1 & RETROBEAT D-909 • Analog Synthesizer & Drum Studio
 
-[![Version](https://img.shields.io/badge/Version-1.8.48-00E5FF?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-1.8.49-00E5FF?style=flat-square)](#)
 [![Web Audio API](https://img.shields.io/badge/Web_Audio-DSP_Core-00FF88?style=flat-square)](#)
 [![Web MIDI API](https://img.shields.io/badge/Web_MIDI-Plug_%26_Play-FF9D00?style=flat-square)](#)
 [![PWA Ready](https://img.shields.io/badge/PWA-100%25_Offline-9900FF?style=flat-square)](#)
@@ -17,6 +17,10 @@
 An analog-style synthesizer (**RETROVOX SUB-1**), a 4-operator FM synthesizer (**RETROVOX FM-4**) and a DSP drum & acid bass machine (**RETROBEAT D-909**) right in the web browser, built on web standards only (HTML5, vanilla CSS, Web Audio API, Web MIDI API, Web Workers).
 
 ---
+
+#### ⚡ NEW in v1.8.49: Arpeggiator in step with the drum machine
+- **🥁 SYNC: MASTER:** 1/8T, 1/16T and 1/32 now play as set (before: like 1/16). Note length follows the drum tempo, and pressing a key with the drums stopped no longer starts the arpeggiator on its own.
+- **💡 Step LEDs:** No LED stays lit after you stop playing.
 
 #### ⚡ NEW in v1.8.48: SUB-1 chords without pumping
 - **🔊 Gain staging:** Each SUB-1 voice is 6 dB quieter. Chords no longer push the master limiter into pumping (before up to 8 dB of limiting with four notes); the SUB-1 now sits level with the FM-4. Single notes are quieter too: turn up MASTER, or lower the D-909 volume to get the old balance with the drums back.
@@ -359,6 +363,10 @@ This project is licensed under the **[MIT license](LICENSE)**: free to use for p
 Ein authentischer analoger Synthesizer (**RETROVOX SUB-1**), ein FM-Synthesizer mit 4 Operatoren (**RETROVOX FM-4**) und eine DSP Drum & Acid Bass Machine (**RETROBEAT D-909**) direkt im Webbrowser – gebaut mit modernsten Web-Standards (HTML5, Vanilla CSS, Web Audio API, Web MIDI API, Web Workers).
 
 ---
+
+#### ⚡ NEU in v1.8.49: Arpeggiator im Takt der Drum Machine
+- **🥁 SYNC: MASTER:** 1/8T, 1/16T und 1/32 laufen jetzt wie eingestellt (vorher wie 1/16). Die Notenlänge folgt dem Drum-Tempo, und ein Tastendruck bei stehenden Drums startet den Arpeggiator nicht mehr von selbst.
+- **💡 Schritt-LEDs:** Nach dem Stopp bleibt keine LED mehr an.
 
 #### ⚡ NEU in v1.8.48: SUB-1-Akkorde ohne Pumpen
 - **🔊 Pegel:** Jede SUB-1-Stimme ist 6 dB leiser. Akkorde treiben den Master-Limiter nicht mehr ins Pumpen (vorher bis zu 8 dB Absenkung bei vier Noten); der SUB-1 liegt jetzt gleichauf mit dem FM-4. Auch einzelne Noten sind leiser: MASTER aufdrehen oder die D-909 leiser stellen, um das alte Verhältnis zu den Drums zurückzubekommen.
