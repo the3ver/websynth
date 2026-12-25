@@ -51,6 +51,9 @@ test('arguments pick modules and concurrency, anything else is refused', () => {
   assert.deepEqual(parseArgs(['--only', 'lfo', '--concurrency', '2']), { modules: ['lib/lfo.js'], concurrency: 2 });
   assert.throws(() => parseArgs(['--only', 'nope']), /unknown module/);
   assert.throws(() => parseArgs(['--fast']), /unknown argument/);
+  for (const value of ['0', '1.5', 'Infinity', undefined]) {
+    assert.throws(() => parseArgs(['--concurrency', value]), /unknown argument/, String(value));
+  }
 });
 
 test('the vm sandbox has process only in a mutation run', () => {

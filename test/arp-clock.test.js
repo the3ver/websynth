@@ -78,7 +78,8 @@ function external(keys = [60, 64]) {
   s.arp.setSyncMode('external');
   s.arp.setEnabled(true);
   for (const key of keys) s.arp.handleKeyDown(key);
-  s.arp.stopClock(); // key presses start the own clock too; only the drum ticks count here
+  // Product bug: handleKeyDown starts the own clock in external sync too; stop it, only drum ticks count here
+  s.arp.stopClock();
   s.clock.timers.clear();
   return s;
 }

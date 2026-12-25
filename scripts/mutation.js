@@ -83,7 +83,7 @@ function parseArgs(argv) {
       const module = MODULES.find((m) => path.basename(m, '.js') === value);
       if (!module) throw new Error(`unknown module ${value}`);
       only.push(module);
-    } else if (flag === '--concurrency' && Number(value) >= 1) {
+    } else if (flag === '--concurrency' && Number.isInteger(Number(value)) && Number(value) >= 1) {
       concurrency = Number(value);
     } else {
       throw new Error(`unknown argument ${flag}`);
