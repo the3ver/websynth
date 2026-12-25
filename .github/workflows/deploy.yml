@@ -15,6 +15,10 @@ jobs:
   # Same command as the local Stop hook: syntax, HTML structure, unit tests
   check:
     runs-on: ubuntu-latest
+    # A run without browser cache takes a few minutes; a hanging browser download (18 min once) ends here
+    timeout-minutes: 10
+    env:
+      BROWSERS: chromium firefox
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -33,8 +37,19 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
 
-      - name: Install browsers for the layout check
-        run: npx playwright install --with-deps chromium firefox
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ env.BROWSERS }}
+
+      # Runs on a cache hit too: the system libraries are not cached
+      - name: Install browsers and their system libraries
+        run: npx playwright install --with-deps $BROWSERS
 
       - name: Check
         run: npm run check
