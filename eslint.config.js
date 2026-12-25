@@ -32,7 +32,17 @@ const rules = {
 };
 
 module.exports = [
-  { ignores: ['node_modules/**', 'scratch/**', 'screenshots/**', '.stryker-tmp/**', 'reports/**'] },
+  // worktrees of other sessions are checked by their own run, from inside them
+  {
+    ignores: [
+      'node_modules/**',
+      'scratch/**',
+      'screenshots/**',
+      '.claude/worktrees/**',
+      '.stryker-tmp/**',
+      'reports/**'
+    ]
+  },
   {
     files: ['js/**/*.js'],
     languageOptions: {
@@ -43,7 +53,16 @@ module.exports = [
     rules: {
       ...rules,
       // top-level declarations are the scripts' exports to the shared global scope
-      'no-unused-vars': ['error', { vars: 'local', args: 'none', caughtErrors: 'none' }]
+      'no-unused-vars': ['error', { vars: 'local', args: 'none', caughtErrors: 'none' }],
+      // e.touches holds every finger on the screen: with a key held, [0] is not the finger on this control
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "MemberExpression[computed=true][property.value=0]:matches([object.name='touches'], [object.property.name='touches'])",
+          message: 'touches[0] may be another finger: take it from changedTouches and follow its identifier.'
+        }
+      ]
     }
   },
   {

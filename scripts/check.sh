@@ -29,8 +29,8 @@ node_modules/.bin/eslint --max-warnings 0 . > "$tmp/out" 2>&1 || fail "eslint"
 # 2a. Types: tsconfig.json (js/, js/lib/, globals in types/globals.d.ts), tsconfig.sw.json (sw.js, webworker lib)
 { node_modules/.bin/tsc -p . && node_modules/.bin/tsc -p tsconfig.sw.json; } > "$tmp/out" 2>&1 || fail "types (tsc)"
 
-# 2b. Formatting (.prettierrc.json; the PostToolUse hook formats on edit, npx prettier --write . fixes the rest)
-node_modules/.bin/prettier --list-different . > "$tmp/out" 2>&1 || { sed -i '1i not formatted (npx prettier --write <file>):' "$tmp/out"; fail "prettier"; }
+# 2b. Formatting (.prettierrc.json; the PostToolUse hook formats on edit, npm run fmt fixes the rest)
+node_modules/.bin/prettier --list-different . > "$tmp/out" 2>&1 || { sed -i '1i not formatted (npm run fmt):' "$tmp/out"; fail "prettier"; }
 
 # 2c. Commit messages of this branch (commitlint.config.js): main..HEAD, skipped on main and without a local main
 # (CI lints the commits of a pull request in its own step)

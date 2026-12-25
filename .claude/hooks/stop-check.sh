@@ -2,10 +2,14 @@
 # Claude Code Stop hook: runs the quiet check at the end of a turn, exit 2 sends the agent back with the findings.
 # Skips states already checked: fingerprint = HEAD + diff against HEAD + untracked files, kept in .git/claude-check-state.
 # A red state is checked once; if the agent stops again without changing anything, the hook lets it stop (no loop).
+# Checks the tree the agent works in: `cwd` of the hook input, which follows a switch into a worktree while
+# CLAUDE_PROJECT_DIR stays on the start folder (the fallback when cwd is outside this repository).
 # CHECK_CMD overrides the check (tests use a stand-in).
 set -uo pipefail
 input=$(cat)
-root=${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}
+source "$(dirname "${BASH_SOURCE[0]//\\//}")/repo-root.sh"
+root=$(repo_root "$(json_field "$input" cwd)") || root=$(repo_root "${CLAUDE_PROJECT_DIR:-}") ||
+  root=$(repo_root "$PWD") || exit 0
 cd "$root" || exit 0
 check=${CHECK_CMD:-bash scripts/check.sh}
 state="$(git rev-parse --absolute-git-dir)/claude-check-state"
