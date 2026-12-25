@@ -147,3 +147,21 @@ test('a cwd outside this repository and its worktrees falls back to the project 
   }
   assert.deepEqual(r.ran(), [r.dir, r.dir, r.dir]);
 });
+
+test('a project folder from another repository is not checked either', (t) => {
+  const r = tempRepo();
+  t.after(r.cleanup);
+  const foreign = r.tempDir();
+  execFileSync('git', ['init', '-q'], { cwd: foreign });
+  r.hook({ cwd: foreign }, foreign);
+  // falls back to the process folder, which is this repository
+  assert.deepEqual(r.ran(), [r.dir]);
+});
+
+test('a project folder with Windows backslashes is found', (t) => {
+  const r = tempRepo();
+  t.after(r.cleanup);
+  const tree = r.addWorktree();
+  r.hook({}, tree.replace(/\//g, '\\'));
+  assert.deepEqual(r.ran(), [tree]);
+});

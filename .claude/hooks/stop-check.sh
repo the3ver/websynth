@@ -8,8 +8,9 @@
 set -uo pipefail
 input=$(cat)
 source "$(dirname "${BASH_SOURCE[0]//\\//}")/repo-root.sh"
-root=$(repo_root "$(json_field "$input" cwd)") || root=${CLAUDE_PROJECT_DIR:-$(repo_root "$PWD")}
-[ -n "$root" ] && cd "$root" || exit 0
+root=$(repo_root "$(json_field "$input" cwd)") || root=$(repo_root "${CLAUDE_PROJECT_DIR:-}") ||
+  root=$(repo_root "$PWD") || exit 0
+cd "$root" || exit 0
 check=${CHECK_CMD:-bash scripts/check.sh}
 state="$(git rev-parse --absolute-git-dir)/claude-check-state"
 
