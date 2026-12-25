@@ -48,6 +48,7 @@ class ArpEngine {
     this.nextNoteTime = 0.0;
     this.lookahead = 20.0; // ms
     this.scheduleAheadTime = 0.1; // seconds
+    this.lightRun = 0; // raised by clearStepLight: step lights scheduled before it stay dark
 
     // UI Callbacks
     this.onStep = null; // (stepIndex, midiNote) => void
@@ -142,8 +143,16 @@ class ArpEngine {
     } else {
       this.stopClock();
       this.audio.allNotesOff();
-      if (this.onStep) this.onStep(-1);
+      this.clearStepLight();
     }
+  }
+
+  /**
+   * Turns the sequencer LEDs off, including the step lights already waiting in the look-ahead window
+   */
+  clearStepLight() {
+    this.lightRun++;
+    if (this.onStep) this.onStep(-1);
   }
 
   /**
@@ -157,7 +166,7 @@ class ArpEngine {
       if (this.enabled && this.heldKeys.length === 0) {
         this.stopClock();
         this.audio.allNotesOff();
-        if (this.onStep) this.onStep(-1);
+        this.clearStepLight();
       }
     } else {
       if (this.heldKeys.length > 0) {
@@ -182,6 +191,7 @@ class ArpEngine {
     this.syncMode = mode === 'external' ? 'external' : 'internal';
     this.syncModeListeners.forEach((listener) => listener(this.syncMode));
     this.reportTempo();
+    this.clearStepLight();
     if (this.syncMode === 'external') {
       if (this.isRunning) this.stopClock();
     } else {
@@ -199,7 +209,7 @@ class ArpEngine {
       this.rebuildSequence();
     } else {
       this.audio.allNotesOff();
-      if (this.onStep) this.onStep(-1);
+      this.clearStepLight();
     }
   }
 
@@ -290,7 +300,7 @@ class ArpEngine {
       if (this.enabled && this.heldKeys.length === 0) {
         this.stopClock();
         this.audio.allNotesOff();
-        if (this.onStep) this.onStep(-1);
+        this.clearStepLight();
       } else {
         this.rebuildSequence();
       }
@@ -482,8 +492,9 @@ class ArpEngine {
 
     // Schedule UI LED Visualizer callback
     const visualDelayMs = Math.max(0, (time - this.audio.ctx.currentTime) * 1000);
+    const run = this.lightRun;
     setTimeout(() => {
-      if (this.enabled && this.onStep) {
+      if (run === this.lightRun && this.enabled && this.onStep) {
         this.onStep(stepIndex, isStepActive ? midiNote : null);
       }
     }, visualDelayMs);

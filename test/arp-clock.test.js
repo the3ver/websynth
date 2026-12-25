@@ -396,6 +396,61 @@ describe('HOLD switched off while the arp plays', () => {
   });
 });
 
+describe('step light after a stop', () => {
+  // At 0.05 s the step at 0.135 s is already inside the look-ahead window
+  const stops = [
+    ['releasing the last key', (arp) => arp.handleKeyUp(60)],
+    [
+      'HOLD off without a held key',
+      (arp) => {
+        arp.setLatch(true);
+        arp.handleKeyUp(60);
+        arp.setLatch(false);
+      }
+    ],
+    [
+      'switching the arp off and on again',
+      (arp) => {
+        arp.handleKeyUp(60);
+        arp.setEnabled(false);
+        arp.setEnabled(true);
+      }
+    ],
+    ['switching to drum sync', (arp) => arp.setSyncMode('external')]
+  ];
+
+  for (const [name, stop] of stops) {
+    test(`stays off: ${name}`, () => {
+      const { arp, clock, steps } = setup();
+      arp.setEnabled(true);
+      arp.handleKeyDown(60);
+      clock.advance(0.05);
+      stop(arp);
+      clock.advance(1);
+      assert.equal(steps.at(-1)[0], -1);
+    });
+  }
+
+  test('stays off after the drum machine stops', () => {
+    const s = external([60]);
+    s.arp.handleExternalClockTick(0, 0.05, 0.5);
+    s.arp.handleExternalTransport(false);
+    s.clock.advance(1);
+    assert.equal(s.steps.at(-1)[0], -1);
+  });
+
+  test('lights again for steps scheduled after the stop', () => {
+    const { arp, clock, steps } = setup();
+    arp.setEnabled(true);
+    arp.handleKeyDown(60);
+    clock.advance(0.05);
+    arp.handleKeyUp(60);
+    arp.handleKeyDown(60);
+    clock.advance(0.07);
+    assert.equal(steps.at(-1)[0], 0);
+  });
+});
+
 describe('external clock tick', () => {
   const tickSteps = (s, count = 16) => {
     for (let step = 0; step < count; step++) s.arp.handleExternalClockTick(step, step, 0.5);
