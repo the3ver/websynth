@@ -50,6 +50,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Uploaded here, not in deploy: deploy-pages right after the upload sometimes finds no artifact
+      # (actions/deploy-pages#451), and re-running the failed deploy job would upload a second one.
+      # The committed files only; this directory also holds node_modules/.
+      - name: Collect the site
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir "$RUNNER_TEMP/site"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
   deploy:
     needs: check
     if: github.event_name != 'pull_request'
@@ -74,11 +89,10 @@ jobs:
         with:
           enablement: true
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: '.'
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      # Green only once users get the release: the live sw.js carries the version of package.json
+      - name: Live version
+        run: node scripts/check-live.js "${{ steps.deployment.outputs.page_url }}"
