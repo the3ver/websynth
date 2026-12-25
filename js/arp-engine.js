@@ -227,7 +227,7 @@ class ArpEngine {
 
     const sixteenth = 15 / this.clockBpm();
     const step = stepSec > 0 ? stepSec : sixteenth;
-    const length = ARP_DIVISION_SIXTHS[this.division];
+    const length = this.divisionSixths();
     const stepStart = stepIndex * 6;
 
     for (let at = Math.ceil(stepStart / length) * length; at < stepStart + 6; at += length) {
@@ -374,32 +374,18 @@ class ArpEngine {
   }
 
   /**
+   * Length of the current division in sixths of a sixteenth; unknown names count as 1/16
+   */
+  divisionSixths() {
+    return ARP_DIVISION_SIXTHS[this.division] || 6;
+  }
+
+  /**
    * Calculates the interval time for current division & clock tempo (in seconds)
    */
   getStepInterval(stepNum) {
     const beatSec = 60.0 / this.clockBpm();
-    let baseSec = beatSec * 0.25; // 1/16th note default
-
-    switch (this.division) {
-      case '1/4':
-        baseSec = beatSec;
-        break;
-      case '1/8':
-        baseSec = beatSec * 0.5;
-        break;
-      case '1/8t':
-        baseSec = beatSec * 0.5 * (2 / 3);
-        break;
-      case '1/16':
-        baseSec = beatSec * 0.25;
-        break;
-      case '1/16t':
-        baseSec = beatSec * 0.25 * (2 / 3);
-        break;
-      case '1/32':
-        baseSec = beatSec * 0.125;
-        break;
-    }
+    const baseSec = (beatSec * this.divisionSixths()) / 24;
 
     // Apply Swing on odd steps (1, 3, 5...)
     if (this.swing > 0.01) {
