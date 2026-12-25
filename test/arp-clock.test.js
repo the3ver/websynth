@@ -482,6 +482,58 @@ describe('external clock tick', () => {
     assert.deepEqual(s.offs(), [[60, 1.125]]);
   });
 
+  // One beat of drum ticks at 120 BPM, a sixteenth every 0.125 s
+  const beat = (s, stepSecs = [0.125, 0.125, 0.125, 0.125]) => {
+    let time = 0;
+    stepSecs.forEach((stepSec, step) => {
+      s.arp.handleExternalClockTick(step, time, 0.5, stepSec);
+      time += stepSec;
+    });
+    s.clock.advance(2);
+    return s.ons().map((e) => e[1]);
+  };
+
+  test('triplets and 1/32 play between the drum steps', () => {
+    for (const [division, notesPerBeat] of [
+      ['1/8t', 3],
+      ['1/16t', 6],
+      ['1/32', 8]
+    ]) {
+      const s = external([60]);
+      s.arp.setDivision(division);
+      s.arp.setGate(0.5);
+      const length = 0.5 / notesPerBeat;
+      const expected = Array.from({ length: notesPerBeat }, (_, i) => round(i * length));
+      assert.deepEqual(beat(s), expected, division);
+      s.offs().forEach(([, off], i) => {
+        assert.ok(Math.abs(off - (i + 0.5) * length) < 0.0015, `${division} note ${i} ends at ${off}`);
+      });
+    }
+  });
+
+  test('1/32 halves a swung drum step, a full gate ends where the next note starts', () => {
+    const s = external([60]);
+    s.arp.setDivision('1/32');
+    s.arp.setGate(1);
+    s.arp.setSwing(0.5); // the drum grid swings, not the arp's own swing
+    assert.deepEqual(beat(s, [0.1, 0.15]), [0, 0.05, 0.1, 0.175]);
+    assert.deepEqual(
+      s.offs().map((e) => e[1]),
+      [0.05, 0.1, 0.175, 0.25]
+    );
+  });
+
+  test('a triplet across two swung steps ends where the next one starts', () => {
+    const s = external([60]);
+    s.arp.setDivision('1/8t');
+    s.arp.setGate(1);
+    const ons = beat(s, [0.1, 0.15, 0.1, 0.15]);
+    assert.deepEqual(
+      s.offs().map((e) => e[1]).slice(0, 2),
+      ons.slice(1, 3)
+    );
+  });
+
   test('walks the chord in order, the muted drum step stays silent', () => {
     const s = external([64, 60]);
     s.arp.setStep(1, false);

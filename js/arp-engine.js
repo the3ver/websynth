@@ -6,6 +6,9 @@
  * and 16 Interactive Programmable Step Gates.
  */
 
+// Note lengths in sixths of a sixteenth: whole numbers for the triplets and 1/32 too
+const ARP_DIVISION_SIXTHS = { '1/4': 24, '1/8': 12, '1/8t': 8, '1/16': 6, '1/16t': 4, '1/32': 3 };
+
 class ArpEngine {
   constructor(audioEngine) {
     this.audio = audioEngine;
@@ -213,20 +216,29 @@ class ArpEngine {
     }
   }
 
-  handleExternalClockTick(stepIndex, time, beatSec) {
+  /**
+   * One sixteenth step of the drum clock: starts at `time` and lasts `stepSec` (swung).
+   * Plays every note of the division that starts inside it, counted from the start of the bar.
+   */
+  handleExternalClockTick(stepIndex, time, beatSec, stepSec) {
     if (beatSec > 0) this.setExternalTempo(60 / beatSec);
     if (this.syncMode !== 'external' || !this.enabled) return;
     if (this.heldKeys.length === 0 && (!this.latch || this.latchedKeys.length === 0)) return;
 
-    let shouldTrigger = true;
-    if (this.division === '1/8') {
-      shouldTrigger = stepIndex % 2 === 0;
-    } else if (this.division === '1/4') {
-      shouldTrigger = stepIndex % 4 === 0;
-    }
+    const sixteenth = 15 / this.clockBpm();
+    const step = stepSec > 0 ? stepSec : sixteenth;
+    const length = ARP_DIVISION_SIXTHS[this.division];
+    const stepStart = stepIndex * 6;
 
-    if (shouldTrigger) {
-      this.scheduleNote(time, stepIndex);
+    for (let at = Math.ceil(stepStart / length) * length; at < stepStart + 6; at += length) {
+      const offset = at - stepStart;
+      const onset = (offset / 6) * step;
+      // 1/8 and 1/4 span whole swing pairs; shorter notes end on the swung grid, in this step or the next
+      const end = offset + length;
+      let noteSec = (length / 6) * sixteenth;
+      if (end <= 6) noteSec = (end / 6) * step - onset;
+      else if (end <= 12) noteSec = step + ((end - 6) / 6) * (2 * sixteenth - step) - onset;
+      this.scheduleNote(time + onset, stepIndex, noteSec);
     }
   }
 
@@ -453,7 +465,7 @@ class ArpEngine {
     }
   }
 
-  scheduleNote(time, stepIndex) {
+  scheduleNote(time, stepIndex, noteSec = this.getStepInterval(stepIndex)) {
     if (this.currentSequence.length === 0) return;
 
     // Pick note based on mode
@@ -467,7 +479,7 @@ class ArpEngine {
     }
 
     const isStepActive = this.steps[stepIndex];
-    const duration = this.getStepInterval(stepIndex) * this.gate;
+    const duration = noteSec * this.gate;
 
     if (isStepActive && midiNote !== undefined) {
       // Schedule Audio Trigger

@@ -89,7 +89,7 @@ websynth/
 
 ### 2. Master Clock & Slave Synchronization
 - Drum Engine hosts the master Web Worker clock ticking every 20ms.
-- Registered slave engines (like `ArpEngine`) receive `handleExternalClockTick(stepIndex, time, beatSec)` and `handleExternalTransport(isPlaying)` for 100% phase-locked tempo sync with zero drift.
+- Registered slave engines (like `ArpEngine`) receive `handleExternalClockTick(stepIndex, time, beatSec, stepSec)` (`stepSec`: this step's length with drum swing; `ArpEngine` places triplets and 1/32 inside the step on it, counted from the bar start, and takes note lengths from the drum grid) and `handleExternalTransport(isPlaying)` for 100% phase-locked tempo sync with zero drift.
 - **Clock tempo for the synced delay**: `ArpEngine.clockBpm()` is the arp BPM, or in external mode the drum tempo (`setExternalTempo()` from `DrumUI.setTempo()`, and every clock tick's `beatSec`). On change `reportTempo()` calls `engine.setClockTempo(bpm)`, which sets `fx.delay.bpm` (not a patch parameter) and ramps the delay lines when `fx.delay.sync` is on.
 
 ## Synth Building Blocks (`js/lib/`)
