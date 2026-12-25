@@ -184,19 +184,24 @@ class DrumEngine {
     }
   }
 
-  advanceStep() {
-    // 16th note step duration in seconds
+  /**
+   * Length of a 16th-note step in seconds, with swing
+   */
+  stepDuration(stepIndex) {
     const secondsPerBeat = 60.0 / this.bpm;
     let stepDuration = 0.25 * secondsPerBeat;
 
     // Apply Swing on odd steps (1, 3, 5, 7, 9, 11, 13, 15)
-    if (this.currentStep % 2 === 1 && this.swing > 0.01) {
+    if (stepIndex % 2 === 1 && this.swing > 0.01) {
       stepDuration += stepDuration * this.swing * 0.45;
-    } else if (this.currentStep % 2 === 0 && this.swing > 0.01) {
+    } else if (stepIndex % 2 === 0 && this.swing > 0.01) {
       stepDuration -= stepDuration * this.swing * 0.45;
     }
+    return stepDuration;
+  }
 
-    this.nextStepTime += stepDuration;
+  advanceStep() {
+    this.nextStepTime += this.stepDuration(this.currentStep);
     this.currentStep = (this.currentStep + 1) % 16;
   }
 
@@ -227,7 +232,7 @@ class DrumEngine {
     // 3. Broadcast Clock Pulse to Synced Slaves (Synthesizer Arpeggiator)
     for (const slave of this.syncSlaves) {
       if (slave && typeof slave.handleExternalClockTick === 'function') {
-        slave.handleExternalClockTick(stepIndex, time, 60.0 / this.bpm);
+        slave.handleExternalClockTick(stepIndex, time, 60.0 / this.bpm, this.stepDuration(stepIndex));
       }
     }
 

@@ -150,13 +150,18 @@ describe('scheduleStep', () => {
     );
   });
 
-  test('sync slaves receive the clock tick with the beat length', () => {
+  test('sync slaves receive the clock tick with the beat and the swung step length', () => {
     const { drum } = setup();
     drum.setBpm(120);
     const ticks = [];
     drum.registerSyncSlave({ handleExternalClockTick: (...args) => ticks.push(args) });
     drum.scheduleStep(7, 2);
-    assert.deepEqual(ticks, [[7, 2, 0.5]]);
+    drum.setSwing(0.5);
+    drum.scheduleStep(8, 3);
+    assert.deepEqual(ticks, [
+      [7, 2, 0.5, 0.125],
+      [8, 3, 0.5, 0.125 * (1 - 0.5 * 0.45)]
+    ]);
   });
 });
 

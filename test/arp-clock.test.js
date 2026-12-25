@@ -78,9 +78,6 @@ function external(keys = [60, 64]) {
   s.arp.setSyncMode('external');
   s.arp.setEnabled(true);
   for (const key of keys) s.arp.handleKeyDown(key);
-  // Product bug: handleKeyDown starts the own clock in external sync too; stop it, only drum ticks count here
-  s.arp.stopClock();
-  s.clock.timers.clear();
   return s;
 }
 
@@ -353,6 +350,17 @@ describe('setEnabled', () => {
     assert.deepEqual(ons(), []);
   });
 
+  test('in external sync a key press starts no clock of its own', () => {
+    const { arp, clock, ons, steps } = setup();
+    arp.setSyncMode('external');
+    arp.setEnabled(true);
+    steps.length = 0;
+    arp.handleKeyDown(60);
+    clock.advance(1);
+    assert.deepEqual(ons(), []);
+    assert.deepEqual(steps, []);
+  });
+
   test('switching off silences, clears the lights and stops the clock', () => {
     const { arp, clock, log, steps, ons } = setup();
     arp.setEnabled(true);
@@ -396,6 +404,61 @@ describe('HOLD switched off while the arp plays', () => {
   });
 });
 
+describe('step light after a stop', () => {
+  // At 0.05 s the step at 0.135 s is already inside the look-ahead window
+  const stops = [
+    ['releasing the last key', (arp) => arp.handleKeyUp(60)],
+    [
+      'HOLD off without a held key',
+      (arp) => {
+        arp.setLatch(true);
+        arp.handleKeyUp(60);
+        arp.setLatch(false);
+      }
+    ],
+    [
+      'switching the arp off and on again',
+      (arp) => {
+        arp.handleKeyUp(60);
+        arp.setEnabled(false);
+        arp.setEnabled(true);
+      }
+    ],
+    ['switching to drum sync', (arp) => arp.setSyncMode('external')]
+  ];
+
+  for (const [name, stop] of stops) {
+    test(`stays off: ${name}`, () => {
+      const { arp, clock, steps } = setup();
+      arp.setEnabled(true);
+      arp.handleKeyDown(60);
+      clock.advance(0.05);
+      stop(arp);
+      clock.advance(1);
+      assert.equal(steps.at(-1)[0], -1);
+    });
+  }
+
+  test('stays off after the drum machine stops', () => {
+    const s = external([60]);
+    s.arp.handleExternalClockTick(0, 0.05, 0.5);
+    s.arp.handleExternalTransport(false);
+    s.clock.advance(1);
+    assert.equal(s.steps.at(-1)[0], -1);
+  });
+
+  test('lights again for steps scheduled after the stop', () => {
+    const { arp, clock, steps } = setup();
+    arp.setEnabled(true);
+    arp.handleKeyDown(60);
+    clock.advance(0.05);
+    arp.handleKeyUp(60);
+    arp.handleKeyDown(60);
+    clock.advance(0.07);
+    assert.equal(steps.at(-1)[0], 0);
+  });
+});
+
 describe('external clock tick', () => {
   const tickSteps = (s, count = 16) => {
     for (let step = 0; step < count; step++) s.arp.handleExternalClockTick(step, step, 0.5);
@@ -417,6 +480,78 @@ describe('external clock tick', () => {
       s.arp.setDivision(division);
       assert.deepEqual(tickSteps(s, 8), expected, division);
     }
+  });
+
+  test('note length is gate x step length at the drum tempo, not the arp tempo', () => {
+    const s = external([60]);
+    s.arp.setGate(0.5);
+    s.arp.handleExternalClockTick(0, 1, 1); // drum at 60 BPM, arp at 120
+    s.clock.advance(2);
+    assert.deepEqual(s.offs(), [[60, 1.125]]);
+  });
+
+  test('a 1/4 note lasts gate x the whole beat', () => {
+    const s = external([60]);
+    s.arp.setDivision('1/4');
+    s.arp.setGate(0.5);
+    s.arp.handleExternalClockTick(0, 1, 1, 0.25);
+    s.clock.advance(2);
+    assert.deepEqual(s.offs(), [[60, 1.5]]);
+  });
+
+  // One beat of drum ticks at 120 BPM, a sixteenth every 0.125 s
+  const beat = (s, stepSecs = [0.125, 0.125, 0.125, 0.125]) => {
+    let time = 0;
+    stepSecs.forEach((stepSec, step) => {
+      s.arp.handleExternalClockTick(step, time, 0.5, stepSec);
+      time += stepSec;
+    });
+    s.clock.advance(2);
+    return s.ons().map((e) => e[1]);
+  };
+
+  test('triplets and 1/32 play between the drum steps', () => {
+    for (const [division, notesPerBeat] of [
+      ['1/8t', 3],
+      ['1/16t', 6],
+      ['1/32', 8]
+    ]) {
+      const s = external([60]);
+      s.arp.setDivision(division);
+      s.arp.setGate(0.5);
+      const length = 0.5 / notesPerBeat;
+      const expected = Array.from({ length: notesPerBeat }, (_, i) => round(i * length));
+      assert.deepEqual(beat(s), expected, division);
+      s.offs().forEach(([, off], i) => {
+        assert.ok(Math.abs(off - (i + 0.5) * length) < 0.0015, `${division} note ${i} ends at ${off}`);
+      });
+    }
+  });
+
+  test('1/32 halves a swung drum step, a full gate ends where the next note starts', () => {
+    const s = external([60]);
+    s.arp.setDivision('1/32');
+    s.arp.setGate(1);
+    s.arp.setSwing(0.5); // the drum grid swings, not the arp's own swing
+    assert.deepEqual(beat(s, [0.1, 0.15]), [0, 0.05, 0.1, 0.175]);
+    assert.deepEqual(
+      s.offs().map((e) => e[1]),
+      [0.05, 0.1, 0.175, 0.25]
+    );
+  });
+
+  test('a triplet across two swung steps ends where the next one starts', () => {
+    const s = external([60]);
+    s.arp.setDivision('1/8t');
+    s.arp.setGate(1);
+    const ons = beat(s, [0.1, 0.15, 0.1, 0.15]);
+    assert.deepEqual(
+      s
+        .offs()
+        .map((e) => e[1])
+        .slice(0, 2),
+      ons.slice(1, 3)
+    );
   });
 
   test('walks the chord in order, the muted drum step stays silent', () => {

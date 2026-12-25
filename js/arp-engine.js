@@ -6,6 +6,9 @@
  * and 16 Interactive Programmable Step Gates.
  */
 
+// Note lengths in sixths of a sixteenth: whole numbers for the triplets and 1/32 too
+const ARP_DIVISION_SIXTHS = { '1/4': 24, '1/8': 12, '1/8t': 8, '1/16': 6, '1/16t': 4, '1/32': 3 };
+
 class ArpEngine {
   constructor(audioEngine) {
     this.audio = audioEngine;
@@ -48,6 +51,7 @@ class ArpEngine {
     this.nextNoteTime = 0.0;
     this.lookahead = 20.0; // ms
     this.scheduleAheadTime = 0.1; // seconds
+    this.lightRun = 0; // raised by clearStepLight: step lights scheduled before it stay dark
 
     // UI Callbacks
     this.onStep = null; // (stepIndex, midiNote) => void
@@ -142,8 +146,16 @@ class ArpEngine {
     } else {
       this.stopClock();
       this.audio.allNotesOff();
-      if (this.onStep) this.onStep(-1);
+      this.clearStepLight();
     }
+  }
+
+  /**
+   * Turns the sequencer LEDs off, including the step lights already waiting in the look-ahead window
+   */
+  clearStepLight() {
+    this.lightRun++;
+    if (this.onStep) this.onStep(-1);
   }
 
   /**
@@ -157,7 +169,7 @@ class ArpEngine {
       if (this.enabled && this.heldKeys.length === 0) {
         this.stopClock();
         this.audio.allNotesOff();
-        if (this.onStep) this.onStep(-1);
+        this.clearStepLight();
       }
     } else {
       if (this.heldKeys.length > 0) {
@@ -182,6 +194,7 @@ class ArpEngine {
     this.syncMode = mode === 'external' ? 'external' : 'internal';
     this.syncModeListeners.forEach((listener) => listener(this.syncMode));
     this.reportTempo();
+    this.clearStepLight();
     if (this.syncMode === 'external') {
       if (this.isRunning) this.stopClock();
     } else {
@@ -199,24 +212,33 @@ class ArpEngine {
       this.rebuildSequence();
     } else {
       this.audio.allNotesOff();
-      if (this.onStep) this.onStep(-1);
+      this.clearStepLight();
     }
   }
 
-  handleExternalClockTick(stepIndex, time, beatSec) {
+  /**
+   * One sixteenth step of the drum clock: starts at `time` and lasts `stepSec` (swung).
+   * Plays every note of the division that starts inside it, counted from the start of the bar.
+   */
+  handleExternalClockTick(stepIndex, time, beatSec, stepSec) {
     if (beatSec > 0) this.setExternalTempo(60 / beatSec);
     if (this.syncMode !== 'external' || !this.enabled) return;
     if (this.heldKeys.length === 0 && (!this.latch || this.latchedKeys.length === 0)) return;
 
-    let shouldTrigger = true;
-    if (this.division === '1/8') {
-      shouldTrigger = stepIndex % 2 === 0;
-    } else if (this.division === '1/4') {
-      shouldTrigger = stepIndex % 4 === 0;
-    }
+    const sixteenth = 15 / this.clockBpm();
+    const step = stepSec > 0 ? stepSec : sixteenth;
+    const length = this.divisionSixths();
+    const stepStart = stepIndex * 6;
 
-    if (shouldTrigger) {
-      this.scheduleNote(time, stepIndex);
+    for (let at = Math.ceil(stepStart / length) * length; at < stepStart + 6; at += length) {
+      const offset = at - stepStart;
+      const onset = (offset / 6) * step;
+      // 1/8 and 1/4 span whole swing pairs; shorter notes end on the swung grid, in this step or the next
+      const end = offset + length;
+      let noteSec = (length / 6) * sixteenth;
+      if (end <= 6) noteSec = (end / 6) * step - onset;
+      else if (end <= 12) noteSec = step + ((end - 6) / 6) * (2 * sixteenth - step) - onset;
+      this.scheduleNote(time + onset, stepIndex, noteSec);
     }
   }
 
@@ -275,7 +297,8 @@ class ArpEngine {
         this.latchedKeys = [...this.heldKeys];
       }
       this.rebuildSequence();
-      if (this.enabled) {
+      // In external sync the drum ticks play the notes
+      if (this.enabled && this.syncMode === 'internal') {
         this.startClock();
       }
     }
@@ -290,7 +313,7 @@ class ArpEngine {
       if (this.enabled && this.heldKeys.length === 0) {
         this.stopClock();
         this.audio.allNotesOff();
-        if (this.onStep) this.onStep(-1);
+        this.clearStepLight();
       } else {
         this.rebuildSequence();
       }
@@ -351,32 +374,18 @@ class ArpEngine {
   }
 
   /**
-   * Calculates the interval time for current division & BPM (in seconds)
+   * Length of the current division in sixths of a sixteenth; unknown names count as 1/16
+   */
+  divisionSixths() {
+    return ARP_DIVISION_SIXTHS[this.division] || 6;
+  }
+
+  /**
+   * Calculates the interval time for current division & clock tempo (in seconds)
    */
   getStepInterval(stepNum) {
-    const beatSec = 60.0 / this.bpm;
-    let baseSec = beatSec * 0.25; // 1/16th note default
-
-    switch (this.division) {
-      case '1/4':
-        baseSec = beatSec;
-        break;
-      case '1/8':
-        baseSec = beatSec * 0.5;
-        break;
-      case '1/8t':
-        baseSec = beatSec * 0.5 * (2 / 3);
-        break;
-      case '1/16':
-        baseSec = beatSec * 0.25;
-        break;
-      case '1/16t':
-        baseSec = beatSec * 0.25 * (2 / 3);
-        break;
-      case '1/32':
-        baseSec = beatSec * 0.125;
-        break;
-    }
+    const beatSec = 60.0 / this.clockBpm();
+    const baseSec = (beatSec * this.divisionSixths()) / 24;
 
     // Apply Swing on odd steps (1, 3, 5...)
     if (this.swing > 0.01) {
@@ -443,7 +452,7 @@ class ArpEngine {
     }
   }
 
-  scheduleNote(time, stepIndex) {
+  scheduleNote(time, stepIndex, noteSec = this.getStepInterval(stepIndex)) {
     if (this.currentSequence.length === 0) return;
 
     // Pick note based on mode
@@ -457,7 +466,7 @@ class ArpEngine {
     }
 
     const isStepActive = this.steps[stepIndex];
-    const duration = this.getStepInterval(stepIndex) * this.gate;
+    const duration = noteSec * this.gate;
 
     if (isStepActive && midiNote !== undefined) {
       // Schedule Audio Trigger
@@ -482,8 +491,9 @@ class ArpEngine {
 
     // Schedule UI LED Visualizer callback
     const visualDelayMs = Math.max(0, (time - this.audio.ctx.currentTime) * 1000);
+    const run = this.lightRun;
     setTimeout(() => {
-      if (this.enabled && this.onStep) {
+      if (run === this.lightRun && this.enabled && this.onStep) {
         this.onStep(stepIndex, isStepActive ? midiNote : null);
       }
     }, visualDelayMs);
