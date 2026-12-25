@@ -8,3 +8,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A dependency joins the first group it matches: the commitlint packages release together (majors too)
+    groups:
+      commitlint:
+        patterns: ['@commitlint/*']
+      minor-and-patch:
+        patterns: ['*']
+        update-types: [minor, patch]
