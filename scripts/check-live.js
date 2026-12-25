@@ -39,6 +39,7 @@ async function main() {
   const version = opt('--version', readVersions()[0].version);
   const timeoutMs = Number(opt('--timeout', 300)) * 1000;
   const intervalMs = Number(opt('--interval', 10)) * 1000;
+  if (!(timeoutMs > 0 && intervalMs > 0)) throw new Error('--timeout and --interval need a positive number of seconds');
   const { ok, seen } = await checkLive(siteUrl, { version, timeoutMs, intervalMs });
   if (ok) return console.log(`LIVE OK: ${siteUrl} serves ${seen}`);
   console.log(`LIVE FAILED: ${siteUrl} did not serve v${version} within ${timeoutMs / 1000}s, last: ${seen}`);

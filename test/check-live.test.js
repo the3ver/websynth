@@ -79,3 +79,16 @@ test('the command exits 0 on the version of package.json and 1 on any other', as
   assert.equal(red.code, 1);
   assert.match(red.stdout, new RegExp(`^LIVE FAILED: .*v0\\.0\\.1.*v${version}`));
 });
+
+test('a timeout or interval that is no positive number is refused instead of polling forever', async () => {
+  const script = path.join(__dirname, '../scripts/check-live.js');
+  for (const bad of [['--timeout', '30s'], ['--interval', 'x'], ['--timeout']]) {
+    const result = await new Promise((resolve) => {
+      execFile(process.execPath, [script, 'http://127.0.0.1:9/', ...bad], { timeout: 5000 }, (err, stdout) =>
+        resolve({ code: err && err.code, stdout })
+      );
+    });
+    assert.equal(result.code, 1, bad.join(' '));
+    assert.match(result.stdout, /^LIVE FAILED: --timeout and --interval need a positive number/);
+  }
+});
