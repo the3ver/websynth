@@ -18,7 +18,7 @@ jobs:
     # A run without browser cache takes a few minutes; a hanging browser download (18 min once) ends here
     timeout-minutes: 10
     env:
-      BROWSERS: chromium firefox
+      BROWSERS: chromium firefox webkit
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -56,6 +56,9 @@ jobs:
 
       - name: Layout in Firefox
         run: npm run layout -- --browser firefox
+
+      - name: iPad check (touch flows, WebKit)
+        run: npm run ipad
 
       - name: Audio render (factory presets, Chromium)
         run: npm run render

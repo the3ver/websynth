@@ -175,11 +175,6 @@ async function runIpadFlows({ synth, portrait }) {
   };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  // Dismiss "What's New" modal if open on first load
-  const dismissBtn = document.getElementById('startWithNewVersionBtn');
-  if (shown(dismissBtn)) dismissBtn.click();
-  await wait(80);
-
   // 1. Viewport overflow & header controls
   const docEl = document.documentElement;
   if (docEl.scrollWidth > docEl.clientWidth + 1) {
@@ -435,12 +430,15 @@ async function checkProfile(browser, base, synth, profile) {
   });
   await context.addInitScript(installAudioObserver);
   const page = await context.newPage();
-  await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) =>
+    route.fulfill({ contentType: 'text/css', body: '' })
+  );
   const errors = [];
   page.on('pageerror', (err) => errors.push(`page error: ${err.message}`));
   page.on('console', (msg) => msg.type() === 'error' && errors.push(`console error: ${msg.text()}`));
   try {
-    await page.goto(`${base}/?synth=${synth}`, { waitUntil: 'load', timeout: 30000 });
+    // the hash keeps the "What's New" modal away, which opens 450 ms after load and would cover the keys
+    await page.goto(`${base}/?synth=${synth}#synth`, { waitUntil: 'load', timeout: 30000 });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(250);
     const { findings, metrics } = await page.evaluate(runIpadFlows, { synth, portrait: profile.portrait });
@@ -511,4 +509,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { SYNTHS, IPAD_PROFILES, runIpadFlows };
+module.exports = { SYNTHS, IPAD_PROFILES, runIpadFlows, checkProfile };
