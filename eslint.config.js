@@ -32,7 +32,7 @@ const rules = {
 };
 
 module.exports = [
-  { ignores: ['node_modules/**', 'scratch/**', 'screenshots/**'] },
+  { ignores: ['node_modules/**', 'scratch/**', 'screenshots/**', '.stryker-tmp/**', 'reports/**'] },
   {
     files: ['js/**/*.js'],
     languageOptions: {

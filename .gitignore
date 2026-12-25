@@ -50,6 +50,10 @@ pnpm-debug.log*
 .env.test.local
 .env.production.local
 
+# Mutation testing (npm run mutation)
+.stryker-tmp/
+reports/
+
 # Temporary files
 scratch/
 proof/
