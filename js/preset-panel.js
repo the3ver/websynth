@@ -8,7 +8,7 @@
 
 class PresetPanel {
   /**
-   * @param {object} presets factory (array), init and optional random of the active synth
+   * @param {{ factory: object[], init: { state: object }, random?: () => object }} presets of the active synth
    */
   constructor(engine, store, presets, onApplied) {
     this.engine = engine;
