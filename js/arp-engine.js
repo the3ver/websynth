@@ -361,10 +361,10 @@ class ArpEngine {
   }
 
   /**
-   * Calculates the interval time for current division & BPM (in seconds)
+   * Calculates the interval time for current division & clock tempo (in seconds)
    */
   getStepInterval(stepNum) {
-    const beatSec = 60.0 / this.bpm;
+    const beatSec = 60.0 / this.clockBpm();
     let baseSec = beatSec * 0.25; // 1/16th note default
 
     switch (this.division) {

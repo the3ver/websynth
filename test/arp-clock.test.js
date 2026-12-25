@@ -474,6 +474,14 @@ describe('external clock tick', () => {
     }
   });
 
+  test('note length is gate x step length at the drum tempo, not the arp tempo', () => {
+    const s = external([60]);
+    s.arp.setGate(0.5);
+    s.arp.handleExternalClockTick(0, 1, 1); // drum at 60 BPM, arp at 120
+    s.clock.advance(2);
+    assert.deepEqual(s.offs(), [[60, 1.125]]);
+  });
+
   test('walks the chord in order, the muted drum step stays silent', () => {
     const s = external([64, 60]);
     s.arp.setStep(1, false);
