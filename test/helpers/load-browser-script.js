@@ -33,6 +33,8 @@ function createSandbox(globals = {}) {
     },
     clearTimeout: (id) => timeouts.delete(id)
   };
+  // Mutation run only (scripts/mutation.js): instrumented scripts read the active mutant from process.env
+  if (process.env.MUTATION_RUN) sandbox.process = { env: process.env };
   Object.assign(sandbox, globals);
   sandbox.window = sandbox;
   return vm.createContext(sandbox);
