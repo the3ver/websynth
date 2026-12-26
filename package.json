@@ -52,11 +52,11 @@
     "@commitlint/load": "21.3.0",
     "@eslint/js": "10.0.1",
     "@stryker-mutator/core": "10.2.0",
-    "eslint": "10.15.0",
-    "globals": "17.14.0",
-    "html-validate": "11.21.1",
-    "playwright": "1.65.1",
-    "prettier": "3.10.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "html-validate": "11.30.0",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3",
     "typescript": "6.0.3"
   }
 }
