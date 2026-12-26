@@ -20,7 +20,7 @@ done
 [ -s "$tmp/out" ] && fail "syntax"
 
 for tool in html-validate eslint prettier tsc commitlint; do
-  [ -x node_modules/.bin/$tool ] || { echo "CHECK FAILED: node_modules/.bin/$tool missing, run npm install"; exit 1; }
+  [ -x node_modules/.bin/$tool ] || { echo "CHECK FAILED: node_modules/.bin/$tool missing, run npm ci"; exit 1; }
 done
 
 # 2. Lint (eslint.config.js), errors only
