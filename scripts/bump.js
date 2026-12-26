@@ -13,6 +13,9 @@ const ROOT = path.resolve(__dirname, '..');
 // Each pattern captures the version as group 2 between the fixed text in groups 1 and 3
 const VERSION_LOCATIONS = [
   { file: 'package.json', pattern: /("version": ")(\d+\.\d+\.\d+)(")/ },
+  // npm keeps the own version twice in the lockfile: at the top and in the root package ""
+  { file: 'package-lock.json', pattern: /^(\{\s+"name": "[^"]+",\s+"version": ")(\d+\.\d+\.\d+)(")/ },
+  { file: 'package-lock.json', pattern: /("": \{\s+"name": "[^"]+",\s+"version": ")(\d+\.\d+\.\d+)(")/ },
   { file: 'js/app.js', pattern: /(CURRENT_APP_VERSION = ')(\d+\.\d+\.\d+)(')/ },
   { file: 'sw.js', pattern: /( \* Version: )(\d+\.\d+\.\d+)(\n)/ },
   { file: 'sw.js', pattern: /(CACHE_VERSION = 'v)(\d+\.\d+\.\d+)(')/ },

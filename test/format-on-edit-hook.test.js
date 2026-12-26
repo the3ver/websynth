@@ -14,7 +14,7 @@ const REPO = path.resolve(__dirname, '..');
 const HOOKS = path.join(REPO, '.claude', 'hooks');
 const UGLY = 'const a = {x:"y"}\n';
 
-// Project style and tools in a folder, as a checkout with `npm install` has them
+// Project style and tools in a folder, as a checkout with `npm ci` has them
 function setUp(dir) {
   // 'junction' needs no admin rights on Windows; other platforms ignore the type
   fs.symlinkSync(path.join(REPO, 'node_modules'), path.join(dir, 'node_modules'), 'junction');

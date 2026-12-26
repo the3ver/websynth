@@ -39,6 +39,20 @@ test('every version location matches package.json', () => {
   );
 });
 
+const lockVersions = (text) => {
+  const lock = JSON.parse(text);
+  return [lock.version, lock.packages[''].version];
+};
+
+test('package-lock.json resolves every package from registry.npmjs.org', () => {
+  const entries = Object.entries(JSON.parse(read('package-lock.json')).packages).filter(([name]) => name !== '');
+  assert.ok(entries.length > 0, 'found the locked packages');
+  assert.deepEqual(
+    entries.filter(([, p]) => !p.resolved?.startsWith('https://registry.npmjs.org/')).map(([name]) => name),
+    []
+  );
+});
+
 test('every script tag in index.html is precached', () => {
   const precache = precacheAssets();
   assert.deepEqual(
@@ -104,6 +118,7 @@ test('bump writes the next patch version to every location', () => {
       readVersions(dir).filter((f) => f.version !== to),
       []
     );
+    assert.deepEqual(lockVersions(fs.readFileSync(path.join(dir, 'package-lock.json'), 'utf8')), [to, to]);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
